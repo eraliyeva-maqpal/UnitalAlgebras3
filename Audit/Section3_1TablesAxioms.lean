@@ -1,0 +1,32 @@
+import UnitalAlgebras3.Section3_1Tables
+
+#print axioms UnitalAlgebras3.Row
+#print axioms UnitalAlgebras3.yes
+#print axioms UnitalAlgebras3.no
+#print axioms UnitalAlgebras3.star1
+#print axioms UnitalAlgebras3.star2
+#print axioms UnitalAlgebras3.star3
+#print axioms UnitalAlgebras3.star4
+#print axioms UnitalAlgebras3.xiZero
+#print axioms UnitalAlgebras3.cor16LS
+#print axioms UnitalAlgebras3.cor16AF
+#print axioms UnitalAlgebras3.table1
+#print axioms UnitalAlgebras3.table1_associative
+#print axioms UnitalAlgebras3.table1_assosymmetric
+#print axioms UnitalAlgebras3.cor16LS_iff
+#print axioms UnitalAlgebras3.cor16AF_iff
+#print axioms UnitalAlgebras3.table1_leftSymmetric
+#print axioms UnitalAlgebras3.table1_antiflexible
+#print axioms UnitalAlgebras3.table1_correct
+#print axioms UnitalAlgebras3.table2
+#print axioms UnitalAlgebras3.table2_associative
+#print axioms UnitalAlgebras3.table2_noncommJordan
+#print axioms UnitalAlgebras3.table2_flexible
+#print axioms UnitalAlgebras3.table2_thirdPowerAssociative
+#print axioms UnitalAlgebras3.table2_correct
+#print axioms UnitalAlgebras3.table3
+#print axioms UnitalAlgebras3.table3_associative
+#print axioms UnitalAlgebras3.table3_noncommJordan
+#print axioms UnitalAlgebras3.table3_powerAssociative
+#print axioms UnitalAlgebras3.table3_jordanAdmissible
+#print axioms UnitalAlgebras3.table3_correct

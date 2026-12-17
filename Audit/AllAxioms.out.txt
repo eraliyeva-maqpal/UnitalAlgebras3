@@ -1,0 +1,24 @@
+UnitalAlgebras3.Section1_1: constants 116, of them named theorems 50
+UnitalAlgebras3.Section1_2: constants 103, of them named theorems 35
+UnitalAlgebras3.Section1_3: constants 401, of them named theorems 73
+UnitalAlgebras3.Section1_3Phi: constants 6, of them named theorems 4
+UnitalAlgebras3.Section2_0: constants 5, of them named theorems 5
+UnitalAlgebras3.Section2_1: constants 208, of them named theorems 44
+UnitalAlgebras3.Section2_2: constants 193, of them named theorems 47
+UnitalAlgebras3.Section2_3: constants 136, of them named theorems 35
+UnitalAlgebras3.Section2_4: constants 19, of them named theorems 6
+UnitalAlgebras3.Section2_5: constants 332, of them named theorems 95
+UnitalAlgebras3.Section3_1: constants 470, of them named theorems 86
+UnitalAlgebras3.Section3_1Tables: constants 130, of them named theorems 20
+UnitalAlgebras3.Section3_2: constants 199, of them named theorems 37
+UnitalAlgebras3.Introduction: constants 70, of them named theorems 17
+UnitalAlgebras3.General: constants 41, of them named theorems 28
+UnitalAlgebras3.Lemma3: constants 53, of them named theorems 24
+UnitalAlgebras3.Theorem5Exist: constants 30, of them named theorems 21
+UnitalAlgebras3.Volkov: constants 154, of them named theorems 52
+UnitalAlgebras3.Remark12: constants 68, of them named theorems 6
+UnitalAlgebras3.Final: constants 21, of them named theorems 21
+UnitalAlgebras3: constants 0, of them named theorems 0
+TOTAL constants 2755, theorems 2119, without any axioms 103
+declared as axiom in the project: 0; nonstandard axioms used by: 0
+AUDIT OK

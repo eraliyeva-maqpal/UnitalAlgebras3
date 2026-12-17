@@ -1,0 +1,5 @@
+'UnitalAlgebras3.section2_map_unit_canonComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.Thm5Alg.tau_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.section2_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.section2_invariant_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.section2_invariant_isomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]

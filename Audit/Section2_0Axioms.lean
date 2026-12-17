@@ -1,0 +1,7 @@
+import UnitalAlgebras3.Section2_0
+
+#print axioms UnitalAlgebras3.section2_map_unit_canonComp
+#print axioms UnitalAlgebras3.Thm5Alg.tau_eq
+#print axioms UnitalAlgebras3.section2_invariant
+#print axioms UnitalAlgebras3.section2_invariant_star
+#print axioms UnitalAlgebras3.section2_invariant_isomorphic

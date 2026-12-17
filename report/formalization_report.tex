@@ -1,0 +1,409 @@
+% Сборка: xelatex formalization_report.tex (дважды)
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Ligatures=TeX]
+\setsansfont{Calibri}[Ligatures=TeX]
+\setmonofont{Consolas}[Scale=0.88]
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\newfontfamily\cyrillicfont{Times New Roman}[Ligatures=TeX]
+\newfontfamily\cyrillicfontsf{Calibri}[Ligatures=TeX]
+\newfontfamily\cyrillicfonttt{Consolas}[Scale=0.88]
+\usepackage[margin=1.7cm,top=2.2cm,bottom=2.1cm,headheight=14pt]{geometry}
+\usepackage{longtable,array,booktabs,tabularx,enumitem,url,needspace}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage,titlesec}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy]{hyperref}
+\hypersetup{pdftitle={Отчёт о формализации: Classification of 3-dimensional unital algebras}}
+
+\definecolor{navy}{HTML}{1B3A6B}\definecolor{midblue}{HTML}{2F5C9E}
+\definecolor{paper}{HTML}{F5F6FA}\definecolor{rule}{HTML}{D5D9E3}
+\definecolor{okfg}{HTML}{1E7A46}\definecolor{okbg}{HTML}{E8F4EC}
+\definecolor{warnfg}{HTML}{B4610F}\definecolor{warnbg}{HTML}{FCF1E4}
+\definecolor{badfg}{HTML}{A61B1B}\definecolor{badbg}{HTML}{FBE9E9}
+\definecolor{infobg}{HTML}{EAF0F9}\definecolor{greyfg}{HTML}{5B6270}
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\sffamily\color{greyfg}Отчёт о формализации в Lean 4}
+\fancyhead[R]{\small\sffamily\color{greyfg}16 декабря 2026}
+\fancyfoot[C]{\small\sffamily\color{greyfg}\thepage\ из \pageref*{LastPage}}
+\titleformat{\section}{\large\sffamily\bfseries\color{navy}}{\thesection}{0.6em}{}[{\color{rule}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{midblue}}{\thesubsection}{0.5em}{}
+
+% имена Lean: переносятся после _ и .
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.}\def\UrlBigBreaks{}}
+\newcommand{\badge}[3]{\tcbox[on line,colback=#2,colframe=#2,coltext=#1,boxrule=0pt,arc=2pt,
+  left=2.5pt,right=2.5pt,top=0.5pt,bottom=0.5pt,fontupper=\scriptsize\sffamily\bfseries]{#3}}
+\newcommand{\full}{\badge{okfg}{okbg}{полностью}}
+\newcommand{\fullnote}[1]{\badge{okfg}{okbg}{полностью}\par{\scriptsize #1}}
+\newcommand{\row}[6]{#1 & #2 & \raggedright #3\par{\scriptsize\sffamily\color{greyfg}#4} & #5 & \raggedright #6 \tabularnewline\midrule}
+\newcommand{\thead}{\rowcolor{infobg}\sffamily\bfseries № & \sffamily\bfseries Было (статья) & \sffamily\bfseries Стало (Lean: имя, файл) & \sffamily\bfseries Статус & \sffamily\bfseries Совпадает \tabularnewline\midrule}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{remarkcard}[2]{\begin{tcolorbox}[enhanced,breakable,colback=infobg!45!white,colframe=#1,
+  boxrule=0pt,leftrule=3pt,arc=1.5pt,left=7pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt]
+  {\sffamily\bfseries\color{#1}#2}\par\smallskip\small}{\end{tcolorbox}}
+\newcommand{\was}{{\sffamily\bfseries\scriptsize\color{badfg}БЫЛО}\enspace}
+\newcommand{\now}{{\sffamily\bfseries\scriptsize\color{okfg}СТАЛО}\enspace}
+\newcommand{\how}{{\sffamily\bfseries\scriptsize\color{greyfg}ПРОВЕРКА}\enspace}
+\newcommand{\tile}[2]{\begin{tcolorbox}[enhanced,width=0.188\linewidth,colback=paper,colframe=paper,arc=2pt,
+  boxrule=0pt,halign=center,top=4pt,bottom=4pt,left=2pt,right=2pt,nobeforeafter,box align=top]
+  {\sffamily\bfseries\LARGE\color{navy}#1}\par{\sffamily\scriptsize\color{greyfg}#2}\end{tcolorbox}}
+
+\newcommand{\fA}{\mathfrak A}\newcommand{\cA}{\mathcal A}\newcommand{\CC}{\mathbb C}
+\newcommand{\rA}[1]{{\rm A}_{#1}}
+\newcommand{\D}{{\bf D}}\newcommand{\E}{{\bf E}}
+\DeclareMathOperator{\Aut}{Aut}\DeclareMathOperator{\tr}{tr}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=3pt,left=10pt,right=10pt,top=8pt,bottom=8pt,coltext=white]
+{\sffamily\small ИТОГОВЫЙ ОТЧЁТ О ФОРМАЛИЗАЦИИ В LEAN 4}\par\smallskip
+{\sffamily\bfseries\Large Classification of 3-dimensional unital algebras}\par\medskip
+{\sffamily M.~Eraliyeva, I.~Kaygorodov}
+\end{tcolorbox}
+
+\section{Общий итог}
+
+\begin{tcolorbox}[enhanced,colback=okbg,colframe=okfg,boxrule=0pt,leftrule=4pt,arc=2pt,left=8pt,top=6pt,bottom=6pt]
+{\sffamily\bfseries\large\color{okfg}Доказаны все 48 утверждений статьи, без гипотез}\par\smallskip
+Ошибок, из-за которых неверна классификация, не найдено. Найдена одна существенная неточность: в Главной теореме
+у $\rA{14}^{\alpha,\beta}$ пропущено условие $\beta\neq0$.
+
+Результаты, которые статья цитирует из [7], теперь доказаны в Lean:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item существование в Теореме~5 (\lean{theorem5Existence});
+\item Лемма~3 (\lean{ekLemma3}).
+\end{itemize}
+Каждая из 21 теоремы, где они стояли гипотезами, имеет вариант без гипотезы (\lean{Final.*}).
+
+Утверждения статьи о списке [18] (сноска во Введении, Замечание~13) тоже доказаны; для этого список [18] перенесён в Lean.
+\end{tcolorbox}
+
+\noindent\tile{48}{всего утверждений}\hfill\tile{48}{полностью, без гипотез}\hfill\tile{0}{при гипотезе}\hfill\tile{0}{частично}\hfill\tile{0}{не формализовано}
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+ & нумерованные & без номера & \textbf{всего}\\\midrule
+Утверждений в статье & 21 & 27 & \textbf{48}\\
+Полностью, без гипотез & 21 & 27 & \textbf{48}\\
+Полностью, при цитируемой гипотезе & 0 & 0 & \textbf{0}\\
+Частично & 0 & 0 & \textbf{0}\\
+Не формализовано & 0 & 0 & \textbf{0}\\\bottomrule
+\end{tabularx}
+
+{\small Нумерованные утверждения 1--21 взяты из статьи. Пункты без номера (формулы, факты и таблицы в тексте) выделены при
+формализации, поэтому их число зависит от способа разбиения. Обзор литературы и промежуточные шаги доказательств не
+считались.}
+
+\subsection*{Результаты проверки в Lean}
+\begin{tabularx}{\linewidth}{@{}P{5.6cm}X@{}}
+\toprule
+Версии & Lean 4.36.0, Mathlib v4.36.0\\
+\texttt{lake build} & завершена без ошибок (6174 задания)\\
+\texttt{sorry}, \texttt{admit}, \texttt{axiom} & в исходных файлах нет\\
+Все 2755 объявлений проекта & нестандартных аксиом и \texttt{sorryAx} нет (\texttt{Audit/AllAxioms.lean})\\
+Гипотезы T5 и L3 & доказаны: \lean{theorem5Existence}, \lean{ekLemma3}\\
+Теоремы с цитируемой гипотезой & 21 (19 с T5, 2 с L3). У каждой есть вариант \lean{Final.*} без гипотез, только со стандартными
+аксиомами (проверяет \texttt{Audit/Statements.lean})\\
+Использование списка [18] & только в файле \texttt{Volkov.lean}; другие объявления от него не зависят (проверено автоматически)\\\bottomrule
+\end{tabularx}
+
+{\small Стандартные аксиомы: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Этот результат одинаков для всех
+утверждений таблицы в разделе~\ref{sec:table}, поэтому отдельного столбца для него там нет.}
+
+\textbf{Что гарантирует проверка.} Lean проверяет доказательства. Соответствие формулировок тексту статьи сверял Claude,
+который и готовил формализацию; независимой сверки не было. Её должны подтвердить авторы.
+
+\section{Таблица «было — стало»}\label{sec:table}
+
+Формулировки статьи даны в переводе, длинные — в сжатом виде. Файлы лежат в папке \texttt{UnitalAlgebras3}.
+
+\textbf{Статус} \full\ означает: доказано без гипотез. Некоторые теоремы сначала были сформулированы с гипотезой:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{T5} — существование в Теореме~5 (\lean{Theorem5Existence});
+\item \textbf{L3} — Лемма~3 из [7] (\lean{EKLemma3}).
+\end{itemize}
+У таких теорем есть вариант без гипотезы с тем же именем в файле \texttt{Final}: например, \lean{Final.mainTheorem}.
+В таблице указан именно он. Сами T5 и L3 доказаны.
+
+Сокращение NJ: некоммутативная йорданова алгебра (noncommutative Jordan).
+
+\needspace{8cm}
+\subsection{Нумерованные утверждения}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.75cm}P{6.8cm}p{4.45cm}P{1.95cm}p{1.45cm}@{}}
+\toprule\thead\endfirsthead\toprule\thead\endhead\endfoot\endlastfoot
+\row{Опр. 1}{$\cA[\xi]$ — пространство $\cA$ с таблицей $\cA$, кроме $e_2e_3=(e_2e_3)_{\cA}+\xi$, $e_3e_2=(e_2e_3)_{\cA}-\xi$.}{\lean{withXi}}{Section1\_1}{\full}{да}
+\row{Лемма 2}{В любом базисе $e_1,e_2,e_3$ с единицей $e_1$: $\fA=\fA^+[\xi]$, $\xi=\frac12[e_2,e_3]$.}{\lean{lemma2}}{Section1\_1}{\full}{да}
+\row{Лемма 3}{$g$ — изоморфизм $\cA[\xi]\to\cA'[\xi']$ $\iff$ $g$ — изоморфизм $\cA\to\cA'$ и $g(\xi)=\det(\bar g)\,\xi'$.}{\lean{lemma3}}{Section1\_1}{\full}{да}
+\row{Сл. 4}{Всякая 3-мерная унитальная $\fA$ изоморфна $\cA[\xi]$, где $\cA\cong\fA^+$ из списка Теоремы~5. $\cA[\xi]\cong\cA'[\xi']$ $\iff$ $\xi'=\det(\bar g)^{-1}g(\xi)$ для изоморфизма $g$. При фиксированной $\cA$ классы изоморфизма — орбиты $\Aut(\cA)$.}{\lean{Final.corollary4_i}, \lean{corollary4_ii}, \lean{corollary4_iii}}{Section1\_1, Final}{\full}{да}
+\row{Теорема 5}{Всякая 3-мерная унитальная коммутативная алгебра изоморфна одной из $\cA_{01},\dots,\cA_{11}^{\alpha,\beta,\gamma}$ (с указанием ядра). Изоморфизмы только: $\cA_{07}^{\alpha}\cong\cA_{07}^{-\alpha}$, $\cA_{10}^{\alpha,\beta}\cong\cA_{10}^{\alpha,-\beta}$, $\cA_{11}^{\alpha,\beta,\gamma}\cong\cA_{11}^{\epsilon\alpha,\beta,\epsilon^2\gamma}\cong\cA_{11}^{\gamma,\beta,\alpha}$.}{\lean{Final.theorem5}, \lean{theorem5Existence}, \lean{theorem5_isomorphic_iff}, \lean{theorem5_kernel}}{Theorem5Exist, Section1\_3}{\fullnote{существование доказано заново (разд.~4)}}{да}
+\row{Лемма 6}{(A)--(I): изоморфизмы между алгебрами Теоремы~5 — в точности указанные отображения; указаны $\det(\bar g)$.}{\lean{lemma6_A} \dots\ \lean{lemma6_G}, \lean{lemma6_H_A08}, \lean{lemma6_H_A09}, \lean{lemma6_H_A10}, \lean{lemma6_I}, \lean{lemma6_cross}}{Section1\_3}{\full}{да; для $\cA_{08}$, $\cA_{09}$ чуть сильнее}
+\row{Предл. 7}{Тип ${\bf N}$: $\cA_{01}[\xi]$, $\xi\in\{(0,0,0),(1,0,0),(0,1,0),(1,1,0)\}$; $\cA_{02}[\xi]$, $\xi\in\{(0,\alpha,0),(1,\alpha,0),(\alpha,0,1)\}$; $\cA_{03}[\xi]$, $\xi\in\{(\alpha,1,0),(\alpha,0,\beta)\}$; изоморфны только при указанных сменах знака.}{\lean{Final.proposition7_existence}, \lean{proposition7_type}, \lean{proposition7_isomorphic_iff}}{Section2\_1}{\full}{да}
+\row{Предл. 8}{Тип ${\bf A}$: $\cA_{04}[\xi]$, $\xi\in\{0,e_1,(\alpha,1,0),(\alpha,0,1)\}$; $\cA_{05}[\xi]$, $\xi\in\{(\alpha,\beta,0),(\alpha,0,\beta)\}$, в первом случае $\beta\ne0$; $\cA_{06}[\xi]$, $\cA_{07}^\alpha[\xi]$ с любым $\xi$; перечислены изоморфизмы.}{\lean{Final.proposition8_existence}, \lean{proposition8_type}, \lean{proposition8_isomorphic_iff}}{Section2\_2}{\full}{да}
+\row{Предл. 9}{Тип ${\bf D}$: $\cA_{08}^\alpha[\xi]$, $\xi\in\{(1,\beta,\gamma),(0,1,\gamma),(0,0,\gamma)\}$; $\cA_{09}^\alpha[\xi]$, $\cA_{10}^{\alpha,\beta}[\xi]$ с любым $\xi$; единственное отождествление $\cA_{10}^{\alpha,\beta}[(\xi_0,\xi_1,\xi_2)]\cong\cA_{10}^{\alpha,-\beta}[(-\xi_0,-\xi_1,\xi_2)]$.}{\lean{Final.proposition9_existence}, \lean{proposition9_type}, \lean{proposition9_isomorphic_iff}}{Section2\_3}{\full}{да}
+\row{Предл. 10}{Тип ${\bf E}$: $\cA_{11}^{\alpha,\beta,\gamma}[\xi]$ с любым $\xi$; изоморфны $\iff$ $\beta'=\beta$ и выполнено одно из двух правил с $\epsilon^3=1$.}{\lean{Final.proposition10_existence}, \lean{proposition10_type}, \lean{proposition10_isomorphic_iff}}{Section2\_4}{\full}{да}
+\row{Теорема 11 (Главная)}{Всякая 3-мерная унитальная $\fA$ изоморфна одной из алгебр $\rA{01},\dots,\rA{23}$ (таблица умножения каждой приведена). Две алгебры списка изоморфны $\iff$ совпадают или связаны одним из отождествлений параметров второй таблицы.}{\lean{Final.mainTheorem}, \lean{Final.mainTheorem_existence}, \lean{mainTheorem_isomorphic_iff}, \lean{MainAlg.mult_eq_tbl}}{Section2\_5, Final}{\full}{\textbf{нет:} у $\rA{14}$ добавлено $\beta\ne0$ (разд.~3, п.~1)}
+\row{Зам. 12}{Алгебра задаётся 12 структурными константами; группа линейных отображений, сохраняющих $e_1$, имеет размерность 6; это согласуется с шестью параметрами общего семейства.}{\lean{remark12_multEquiv}, \lean{remark12_finrank_mult}, \lean{remark12_groupEquiv}, \lean{remark12_isOpen}, \lean{remark12_dense}, \lean{remark12_count}, \lean{remark12_family_injective}, \lean{remark12_class_card}}{Section2\_5, Remark12}{\fullnote{в прочтении разд.~5, п.~1}}{да}
+\row{Зам. 13}{Ядро ${\bf B}^\sharp$ получается вычитанием следа; $\D_4(\alpha,\beta)^\sharp\cong\cA_{10}^{-\frac14,\frac12}[(\alpha-\beta,2\beta-1,\frac12-\alpha)]$, тип $\D$, алгебры попарно неизоморфны; это семейство пропущено в [18], а $\E_3(\alpha,\beta,-1)$ там повторяется.}{\lean{mu_unitization}, \lean{remark13_symm}, \lean{remark13_bracket}, \lean{remark13_iso}, \lean{remark13_type}, \lean{remark13_pairwise}, \lean{remark13_half}, \lean{D4_not_in_list}, \lean{E3_duplicate}}{Section2\_5, Volkov}{\full}{да}
+\row{Лемма 14}{(A) $(x,y,x)=x\circ[x,y]-[x,x\circ y]$; (B) $(x,x,x)=2\omega(x\circ x,x)\xi$.}{\lean{lemma14_A}, \lean{lemma14_B}}{Section3\_1}{\full}{да}
+\row{Сл. 15}{Ассоциативные: $\rA{01}$, $\rA{10}$, $\rA{20}^{0,0}$, $\rA{23}^{0,1,0,0,0,0}$, $\rA{05}^1\cong T_2$ (с указанными моделями). Всякая некоммутативная ассоциативная изоморфна $T_2$.}{\lean{Final.corollary15}, \lean{Final.corollary15_noncomm}, \lean{corollary15_models}, \lean{corollary15_T2_explicit}}{Section3\_1, Final}{\full}{да}
+\row{Сл. 16}{(A) Ассосимметрична $\iff$ полуальтернативна $\iff$ ассоциативна или $\cong\rA{15}^{0,1}$. (B), (C) Списки неассоциативных левосимметричных и антифлексибельных алгебр.}{\lean{Final.corollary16_A}, \lean{corollary16_B}, \lean{corollary16_C}}{Section3\_1, Final}{\full}{да; списки (B), (C) с точностью до изоморфизма (разд.~3, п.~2)}
+\row{Сл. 17}{(A) Флексибельна $\iff$ коммутативна или $\cong\rA{03}$, $\rA{05}^\alpha$. (B) Некоммутативная йорданова $\iff$ флексибельна и $\fA^+$ йорданова; список из 7 пунктов.}{\lean{Final.corollary17_A}, \lean{Final.corollary17_B}, \lean{corollary17_B_list}, \lean{corollary17_B_noncomm}}{Section3\_1, Final}{\full}{да}
+\row{Сл. 18}{(A) $x^2x=xx^2$ $\iff$ $\xi=0$ или тип ${\bf N}$. (B) Степенно-ассоциативна $\iff$ тип ${\bf N}$, или $\xi=0$ и $\cA$ йорданова. (C) Йорданово допустима $\iff$ $\cA\in\{\cA_{01},\cA_{02},\cA_{03},\cA_{04},\cA_{08}^0,\cA_{11}^{0,1,0}\}$.}{\lean{corollary18_A}, \lean{corollary18_B}, \lean{corollary18_C}}{Section3\_1}{\full}{да}
+\row{Лемма 19}{(A) Идемпотенты $\cA[\xi]$ и $\cA$ совпадают. (B) $I$ — идеал $\cA[\xi]$ $\iff$ $I$ — идеал $\cA$ и $[\fA,I]\subseteq I$.}{\lean{lemma19_A}, \lean{lemma19_B}}{Section3\_2}{\full}{да}
+\row{Теорема 20}{$\cA[\xi]$ проста $\iff$ нет характера $\chi$ алгебры $\cA$ с $\chi(\xi)=0$; столбец «simple» верен; явные условия для $\rA{22}$ (A) и $\rA{23}$ (B).}{\lean{theorem20}, \lean{theorem20_A}, \lean{theorem20_B}, \lean{table4_simple}}{Section3\_2}{\full}{да}
+\row{Теорема 21}{Порождена идемпотентами $\iff$ они порождают её линейно $\iff$ $\cA$ порождена идемпотентами. Это в точности $\rA{05}$--$\rA{09}$, $\rA{22}$ ($\alpha\ne-\frac14$), $\rA{23}$ с $(\beta,\gamma)\neq(\frac{4\alpha\epsilon^2-1}8,\alpha\epsilon)$ при всех $\epsilon^3=1$.}{\lean{theorem21_i}, \lean{theorem21_ii}}{Section3\_2}{\full}{да}
+\end{longtable}}
+
+\subsection{Утверждения без номера}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.75cm}P{6.8cm}p{4.45cm}P{1.95cm}p{1.45cm}@{}}
+\toprule\thead\endfirsthead\toprule\thead\endhead\endfoot\endlastfoot
+\row{Аннотация}{Ответ: 6 алгебр, 6 однопараметрических, 5 двух-, 2 трёх-, 2 четырёх-, 1 пяти- и 1 шестипараметрическое семейство.}{\lean{abstract_count}}{Introduction}{\full}{да}
+\row{Аннотация}{Как следствие получается классификация коммутативных алгебр.}{\lean{abstract_commutative}}{Introduction}{\full}{да}
+\row{Введение (A)}{$\fA$ определяется парой $(\fA^+,\xi)$; классы — орбиты; всякая алгебра изоморфна ровно одной из списка с точностью до отождествлений.}{\lean{intro_A_determined}, \lean{intro_A_orbits}, \lean{Final.intro_A_classification}}{Introduction, Final}{\full}{да, с $\beta\ne0$ у $\rA{14}$}
+\row{Введение (B)}{Некоммутативная ассоциативная — это $T_2$; неассоциативная ассосимметричная — только $\rA{15}^{0,1}$; для некоммутативных флексибельность равносильна некоммутативной йордановости; степенно-ассоциативная йорданово допустима.}{\lean{Final.intro_B_T2}, \lean{Final.intro_B_assosymmetric}, \lean{Final.intro_B_semiAlternative}, \lean{Final.intro_B_flexible}, \lean{Final.intro_B_powerAssociative}}{Final}{\full}{да}
+\row{Введение (C)}{Критерий простоты через характеры; идемпотенты $\cA[\xi]$ и $\cA$ совпадают.}{\lean{intro_C_simple}, \lean{intro_C_idempotents}}{Introduction}{\full}{да}
+\row{Введение, сноска}{В списке [18, теорема~3] пропущено семейство попарно неизоморфных $\D_4(\alpha,\beta)$ (класс $\D$); оно теряется в случае $c^1_{12}+c^1_{21}\ne0$, $c^2_{12}+c^2_{21}=1$ доказательства [18, лемма~7]; $\E_3(\alpha,\beta,-1)\cong\E_3(\beta,\alpha,-1)$.}{\lean{D4_classD}, \lean{D4_pairwise}, \lean{D4_not_in_list}, \lean{lemma7_lost_case}, \lean{E3_duplicate}, \lean{E3_ne}, \lean{neg_one_mem_reps}, \lean{KV_theorem3_uniqueness_fails}}{Volkov}{\full}{да (разд.~5)}
+\row{1.1}{$\fA^+$ унитальна и коммутативна; $[\cdot,\cdot]$ знакопеременно, $[e_1,x]=0$; $xy=x\circ y+\frac12[x,y]$.}{\lean{symm_unital_commutative}, \lean{bracket_self}, \lean{bracket_unit}, \lean{mul_eq_symm_add_bracket}}{Section1\_1}{\full}{да}
+\row{1.1}{$\cA[\xi]$ унитальна, $\cA[\xi]^+=\cA$, $[e_2,e_3]=2\xi$; коммутативна $\iff\xi=0$; $\cA[0]=\cA$.}{\lean{withXi_properties}}{Section1\_1}{\full}{да}
+\row{1.1}{$\det(\bar g)=ps-qr$.}{\lean{detBar_eq}}{Section1\_1}{\full}{да}
+\row{1.2}{$\tau(x)=\tr L_x+\tr R_x$ линейна, $\tau(e_1)=6$, сохраняется изоморфизмами.}{\lean{tau_unit}, \lean{tau_iso}}{Section1\_2}{\full}{да}
+\row{1.2}{$\tau(x)=2\tr L^\circ_x$, поэтому $V(\fA)=V(\fA^+)$.}{\lean{tau_eq_two_trace_symm}, \lean{canonComp_symm}}{Section1\_2}{\full}{да}
+\row{1.2}{$xy=\varphi(x,y)e_1+\mu(x,y)$ на $V$; $(V,\mu)$ двумерна и бесследова; её симметризация — ядро $\fA^+$.}{\lean{mul_eq_phi_smul_add_mu}, \lean{phi_mu_unique}, \lean{finrank_canonComp}, \lean{mu_traceless}, \lean{symm_mu}}{Section1\_2}{\full}{да}
+\row{1.2}{[7, лемма~3]: ядро $\fA^+$ изоморфно ровно одной из ${\bf N},{\bf A},\D,\E$; тип — инвариант.}{\lean{ekLemma3}, \lean{lemma3_traceless}, \lean{Final.type_existsUnique}, \lean{Final.type_invariant}}{Lemma3, Final}{\fullnote{лемма доказана (разд.~4)}}{да}
+\row{1.2}{Кососимметричная часть $\mu$ определяется $V$-компонентой вектора $\xi$.}{\lean{mu_skew}}{Section1\_2}{\full}{да}
+\row{1.2}{Доказательство [7, лемма~3] не зависит от списка [18].}{\lean{ekLemma3}; проверка в \texttt{Audit/Statements.lean}}{Lemma3}{\fullnote{в прочтении разд.~5, п.~3}}{да}
+\row{1.3}{$V=\langle e_2,e_3\rangle$ для $\cA_{01}$--$\cA_{07}$, $\cA_{11}$; $V=\langle3e_2-e_1,e_3\rangle$ для $\cA_{08}$--$\cA_{10}$.}{\lean{canonComp_eq_span_e2_e3}, \lean{canonComp_eq_span_D}}{Section1\_3}{\full}{да}
+\row{1.3}{Изоморфизмы алгебр Теоремы~5 сохраняют $V$, ядро и форму $\varphi$.}{\lean{theorem5_iso_kernel_phi}}{Section1\_3Phi}{\full}{да}
+\row{Начало §2}{Условия $\xi_0=0$ и $\xi_1=\xi_2=0$ инвариантны для $\cA_{01}$--$\cA_{07}$ и $\cA_{11}$.}{\lean{section2_map_unit_canonComp}, \lean{section2_invariant}, \lean{section2_invariant_star}}{Section2\_0}{\full}{да}
+\row{3.1}{Определения (a)--(g) многообразий.}{\lean{IsAssociative}, \lean{IsAssosymmetric}, \lean{IsSemiAlternative}, \lean{IsLeftSymmetric}, \lean{IsAntiflexible}, \lean{IsFlexible}, \lean{IsNoncommJordan}, \lean{IsPowerAssociative}, \lean{IsThirdPowerAssociative}, \lean{IsJordanAdmissible}}{Section3\_1}{\full}{да}
+\row{3.1}{Флексибельная алгебра некоммутативная йорданова $\iff$ $\fA^+$ йорданова [17].}{\lean{popov_general} (любая алгебра, любая размерность), \lean{Final.corollary17_B}}{General, Final}{\full}{да}
+\row{3.1}{Включения: ассоц. $\subset$ ассосимм. $\subset$ левосимм., антифлекс.; ассоц. $\subset$ NJ $\subset$ флекс. $\subset$ 3-степ.-ассоц.; NJ $\subset$ степ.-ассоц. $\subset$ йорд.-доп.}{\lean{IsAssociative.isAssosymmetric}, \lean{IsNoncommJordan.isPowerAssociative} (любая алгебра), \lean{IsJordan.isPowerAssociative}, \lean{Final.intro_B_powerAssociative} и ещё 5}{Section3\_1, General}{\full}{да}
+\row{3.1}{$[x,y]=2\omega(x,y)\xi$, $\omega(x,y)=x_1y_2-x_2y_1$.}{\lean{bracket_withXi}}{Section1\_1}{\full}{да}
+\row{3.1, таблица 1}{Ассоциативные, ассосимметричные, левосимметричные, антифлексибельные: 23 строки.}{\lean{table1_correct}}{Section3\_1Tables}{\full}{да; строка $\rA{23}$ уточнена (разд.~3, п.~3)}
+\row{3.1, таблица 2}{Ассоциативные, NJ, флексибельные, 3-степенно-ассоциативные: 23 строки.}{\lean{table2_correct}}{Section3\_1Tables}{\full}{да, с $\beta\ne0$ у $\rA{14}$}
+\row{3.1, таблица 3}{Ассоциативные, NJ, степенно-ассоциативные, йорданово допустимые: 23 строки.}{\lean{table3_correct}}{Section3\_1Tables}{\full}{да}
+\row{3.2}{Характер определяется парой $(\chi(e_2),\chi(e_3))$; определение порождённости идемпотентами.}{\lean{IsCharacter}, \lean{IsCharacter.eq_charMap}, \lean{IsGeneratedByIdempotents}}{Section3\_2}{\full}{да}
+\row{3.2, таблица}{Простые и порождённые идемпотентами: 23 строки.}{\lean{table4_correct}}{Section3\_2}{\full}{да}
+\end{longtable}}
+
+\section{Найденные ошибки и неточности в статье}
+
+Существенный пункт один — первый. Остальные касаются ясности текста и на результаты не влияют. Пропущенных
+случаев в классификации не найдено. Статья не изменялась: «стало» означает, как это записано в Lean.
+Пункты 1--3 подтверждены теоремами в файле \texttt{Audit/PaperRemarks.lean} (аксиомы стандартные), пункты 4--8 найдены
+при чтении.
+
+\begin{enumerate}[leftmargin=0pt,label={},itemsep=0pt]
+\item
+\begin{remarkcard}{warnfg}{1. Главная теорема: у $\rA{14}^{\alpha,\beta}$ пропущено условие $\beta\neq0$ (недостающее условие)}
+\was $\rA{14}^{\alpha,\beta}=\cA_{05}[(\alpha,\beta,0)]$ без ограничений на параметры. В Предложении~8 условие $\beta\ne0$ есть.\par
+\textbf{Что из-за этого неверно.}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item При $\beta=0$ получается $\rA{14}^{\alpha,0}=\cA_{05}[(\alpha,0,0)]=\rA{15}^{\alpha,0}$. Алгебра попадает в список дважды,
+а такого отождествления во второй таблице нет. Поэтому критерий изоморфизма буквально неверен, как и слова «ровно одной»
+во Введении, пункт (A).
+\item $\rA{14}^{0,0}=\cA_{05}$ коммутативна, значит флексибельна и 3-степенно-ассоциативна. А в строке $\rA{14}$ второй
+таблицы раздела 3.1 стоит «no».
+\end{itemize}
+\now $\rA{14}^{\alpha,\beta}$ с условием $\beta\neq0$. С ним доказаны критерий изоморфизма и все четыре таблицы.\par
+\how \lean{remark_A14}, \lean{remark_A14_table}.\par
+\textbf{Предлагаемая правка:} в строке $\rA{14}^{\alpha,\beta}$ Главной теоремы дописать «$(\beta\neq0)$».
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{2. Следствие 16 (B), (C): списки верны только с точностью до изоморфизма (неточная формулировка)}
+\was «The non-associative left-symmetric algebras of the Main Theorem are $\rA{15}^{0,1}$, \dots» и аналогично для антифлексибельных.\par
+\textbf{В чём неточность.} В списке Главной теоремы есть и другие такие алгебры, изоморфные указанным: $\rA{15}^{0,-1}$
+(левосимметрична и антифлексибельна) и $\rA{22}^{0,0,0,-1,0}$ (антифлексибельна). Условия $(*)$ и $(**)$ под таблицей
+это учитывают: там стоит $\pm1$.\par
+\now «алгебра списка неассоциативна и левосимметрична (антифлексибельна) $\iff$ она \emph{изоморфна} одной из указанных».\par
+\how \lean{remark_A15}, \lean{remark_A22}.\par
+\textbf{Предлагаемая правка:} добавить «up to isomorphism».
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{3. Таблица 1 раздела 3.1, строка $\rA{23}$: ссылка на Следствие 16 неполна}
+\was В столбцах «left-symmetric» и «antiflexible» стоит «Cor.~16».\par
+\textbf{В чём неточность.} Следствие~16 (B), (C) перечисляет только \emph{неассоциативные} алгебры. Но
+$\rA{23}^{0,1,0,0,0,0}\cong\CC\times\CC\times\CC$ ассоциативна и потому тоже левосимметрична и антифлексибельна.\par
+\now Условие клетки: $(***)$ или алгебра изоморфна алгебре из Следствия~16.\par
+\how \lean{remark_A23}, \lean{table1_correct}.\par
+\textbf{Предлагаемая правка:} писать в этих клетках «$(***)$ or Cor.~16».
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{4. Таблицы коммутативных алгебр: не указано произведение $e_3e_2$ (неточное соглашение)}
+\was По соглашению в начале раздела~1 все нулевые произведения опускаются. В Теореме~5 и в таблице ядер записано только
+$e_2e_3$ (например, $\cA_{03}$: $e_2e_3=e_1$). Буквально это значит $e_3e_2=0$, то есть алгебра некоммутативна.\par
+\now Таблицы заданы симметрично: $e_3e_2=e_2e_3$.\par
+\textbf{Предлагаемая правка:} добавить, что в таблицах коммутативных алгебр $e_3e_2=e_2e_3$ не пишется.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{5. Включение «noncommutative Jordan $\subset$ power-associative» дано без доказательства и ссылки}
+\was В разделе 3.1 включение утверждается для всех алгебр. Оговорка о размерности~3 относится только к последнему включению.\par
+\now Включение верно для всех алгебр над $\CC$ любой размерности. В Lean это доказано:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \lean{IsNoncommJordan.isPowerAssociative};
+\item через \lean{IsJordan.isPowerAssociative}: йорданова алгебра степенно-ассоциативна. Доказательство: степени $x$ лежат в
+централизаторе оператора $L_x$, и по индукции $x^ix^j=x^{i+j}$.
+\end{itemize}
+\textbf{Предлагаемая правка:} добавить ссылку на источник (например, Schafer, \emph{An Introduction to Nonassociative Algebras}).
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{6. Лемма 6 (H): не сказано об изоморфизмах $\cA_{08}^\alpha\to\cA_{08}^{\alpha'}$ и $\cA_{09}^\alpha\to\cA_{09}^{\alpha'}$ при $\alpha\neq\alpha'$}
+\was Лемма обещает все изоморфизмы, но для $\cA_{08}$ и $\cA_{09}$ даны только группы автоморфизмов. Остальное следует из Теоремы~5.\par
+\now Доказано для пары параметров: из изоморфизма следует $\alpha'=\alpha$ (\lean{lemma6_H_A08}, \lean{lemma6_H_A09}). Что
+между разными семействами изоморфизмов нет, доказывает \lean{lemma6_cross}.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{7. Доказательство Следствия 18 (B): частный случай}
+\was «$\CC e_1+\CC x$ is a 2-dimensional unital commutative subalgebra» для каждого $x$.\par
+\textbf{В чём неточность.} Если $x\in\CC e_1$, подпространство одномерно. Вывод остаётся верным.\par
+\now Утверждение \lean{corollary18_B} доказано для всех $x$.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{8. Обозначения и опечатка}
+\was
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item[(а)] До Главной теоремы $\xi=(\xi_0,\xi_1,\xi_2)$, а в именах $\rA{16}$, $\rA{17}$, $\rA{21}$--$\rA{23}$ те же координаты
+названы $(\xi_1,\xi_2,\xi_3)$. Так $\xi_1$ получает два смысла.
+\item[(б)] В строке $\rA{21}$ Главной теоремы нет запятой после $e_2e_2=\alpha e_1+e_2$.
+\end{itemize}
+\now В Lean параметры $\rA{16}$, $\rA{17}$, $\rA{21}$--$\rA{23}$ подставляются в $\xi$ явно, по порядку координат.
+\end{remarkcard}
+\end{enumerate}
+
+\section{Что взято из других работ}
+
+Номера — по списку литературы статьи. Текст работы [7] при формализации не использовался: её результаты взяты в том виде,
+в каком их цитирует эта статья. Обе цитируемые гипотезы теперь доказаны в Lean. Доказательства составлены заново и
+следуют подсказкам статьи (бинарные кубические формы, нормализация $\varphi$ по типу ядра).
+
+{\small
+\begin{longtable}{@{}P{4.0cm}P{6.1cm}P{6.4cm}@{}}
+\toprule\rowcolor{infobg}\sffamily\bfseries Источник & \sffamily\bfseries Что использовано & \sffamily\bfseries В Lean\tabularnewline\midrule\endhead
+\textbf{[7], Теорема 11}: полнота списка & Всякая 3-мерная унитальная коммутативная алгебра изоморфна одной из $\cA_{01},\dots,\cA_{11}$ & \textbf{Доказано}: \lean{theorem5Existence} (файл \texttt{Theorem5Exist}). Схема:
+\begin{enumerate}[nosep,leftmargin=1.2em]
+\item координаты с $e_1$ в качестве единицы;
+\item переход к бесследовому дополнению $V$;
+\item классификация ядра по Лемме~3;
+\item для каждого из типов ${\bf N},{\bf A},\D,\E$ нормализация $\varphi$ заменой $v\mapsto v+\lambda(v)e_1$.
+\end{enumerate}\tabularnewline\midrule
+\textbf{[7], Лемма 3} & Ядро изоморфно ровно одной из ${\bf N},{\bf A},\D,\E$ & \textbf{Доказано}: \lean{ekLemma3} через \lean{lemma3_traceless} (файл \texttt{Lemma3}). Схема:
+\begin{enumerate}[nosep,leftmargin=1.2em]
+\item корень бинарной кубической формы даёт удобный базис;
+\item явные замены базиса;
+\item единственность — по инвариантам: нулевое умножение, наличие идемпотента, наличие нильпотента.
+\end{enumerate}\tabularnewline\midrule
+{[7]}, Теорема 11: изоморфизмы и столбец ядер & Какие алгебры списка изоморфны, тип ядра каждой & Доказано заново: \lean{theorem5_isomorphic_iff}, \lean{theorem5_kernel}\tabularnewline\midrule
+{[7]}, Лемма 1 & Изоморфизмы сохраняют $V$, ядро и $\varphi$ & Доказано: \lean{theorem5_iso_kernel_phi}\tabularnewline\midrule
+{[7]}, Лемма 4, Предложения 6--10 & Группы автоморфизмов и изоморфизмы & Доказано напрямую: \lean{lemma6_A} \dots\ \lean{lemma6_I}\tabularnewline\midrule
+{[7]}, Предложение 8 & $V=\langle 3e_2-e_1,e_3\rangle$ для $\cA_{08}$--$\cA_{10}$ & Доказано: \lean{canonComp_eq_span_D}\tabularnewline\midrule
+{[7]}, Следствие 14 & Йордановы алгебры списка; коммутативная степенно-ассоциативна $\iff$ йорданова & Доказано для алгебр списка: \lean{isJordan_iff}, \lean{ek_corollary14}\tabularnewline\midrule
+{[7]}, Следствие 16 & Простота при $\xi=0$, характеры & Доказано: \lean{theorem20}, \lean{exists_character_iff}\tabularnewline\midrule
+{[7]}, Замечание 5 & Ядро унитализации; $\D_4(\frac12,\frac12)^\sharp$ & Доказано: \lean{mu_unitization}, \lean{remark13_half}\tabularnewline\midrule
+{[17]} Popov & Флексибельная алгебра NJ $\iff$ $\fA^+$ йорданова & \textbf{Доказано в общем виде} (любая алгебра над $\CC$, любая размерность): \lean{popov_general}\tabularnewline\midrule
+{[18]} Kaygorodov, Volkov & Список $F$ двумерных алгебр [18, теорема~3] (для Замечания~13 и сноски) & Список перенесён в Lean (\lean{VAlg}, файл \texttt{Volkov}); утверждения статьи о нём доказаны (разд.~5). Остальные доказательства от него не зависят\tabularnewline\midrule
+{[2]}, [4], [6], [20] & Определения многообразий & Определения формализованы\tabularnewline\midrule
+{[1]}, [3], [5], [8]--[16], [19] & Обзор литературы & Не нужны для доказательств\tabularnewline\bottomrule
+\end{longtable}}
+
+\section{Выбранные прочтения и что остаётся}
+
+Три утверждения статьи не являются точными математическими теоремами в буквальном смысле. Для них выбрано прочтение,
+которое должны подтвердить авторы.
+
+\begin{enumerate}[leftmargin=0pt,label={},itemsep=0pt]
+\item
+\begin{remarkcard}{midblue}{1. Замечание 12: «группа имеет размерность 6, это согласуется с шестью параметрами»}
+В Mathlib нет алгебраических групп, поэтому утверждение доказано в виде двух групп фактов.\par
+\textbf{Размерность группы.}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item Группа линейных автоморфизмов $\CC^3$, сохраняющих $e_1$, находится в биекции с множеством
+$\{p\in(\CC^3)^2:\det\ne0\}$ (\lean{remark12_groupEquiv}).
+\item Это множество открыто и плотно в $\CC^6$ (\lean{remark12_isOpen}, \lean{remark12_dense}).
+\end{itemize}
+\textbf{Согласие с шестью параметрами.}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item $12-6=6$ (\lean{remark12_count}).
+\item Семейство $\rA{23}$ параметризовано $\CC^6$ инъективно (\lean{remark12_family_injective}).
+\item Каждый класс изоморфизма пересекает это семейство не более чем в 6 точках (\lean{remark12_class_card}).
+\end{itemize}
+Последние два факта и выражают, что общее семейство ровно шестипараметрическое.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{2. Сноска и Замечание 13: утверждения о списке [18]}
+Список $F$ из [18, теорема~3] перенесён в Lean (16 структур $A_1,\dots,E_5$) с \emph{произвольными} параметрами. Поэтому
+утверждение об отсутствии $\D_4$ в списке получается сильнее нужного. Доказано:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item $\D_4(\alpha,\beta)$ не изоморфна ни одной структуре $F$ ни при каких параметрах (\lean{D4_not_in_list});
+\item алгебры $\D_4(\alpha,\beta)$ попарно неизоморфны и лежат в классе $\D$ (\lean{D4_pairwise}, \lean{D4_classD});
+\item в случае $c^1_{12}+c^1_{21}\ne0$, $c^2_{12}+c^2_{21}=1$ доказательства [18, лемма~7] (\lean{lemma7_lost_case}):
+  \begin{itemize}[nosep,leftmargin=1.2em]
+  \item единственный ненулевой идемпотент — $e_1$;
+  \item алгебра изоморфна $\D_4\bigl(\frac{c}{a+c},b\bigr)$;
+  \item она не изоморфна ни одной структуре $F$;
+  \end{itemize}
+\item $\E_3(\alpha,\beta,-1)\cong\E_3(\beta,\alpha,-1)$, хотя при $\alpha\ne\beta$ это разные структуры (\lean{E3_duplicate}, \lean{E3_ne});
+\item $-1$ лежит в любом множестве представителей $k^*_{>1}$ из [18], так как это неподвижная точка $\gamma\mapsto\gamma^{-1}$
+(\lean{neg_one_mem_reps}). Поэтому утверждение единственности в [18, теорема~3] неверно
+(\lean{KV_theorem3_uniqueness_fails}).
+\end{itemize}
+Таблицы структур $F$ переписаны из текста [18] вручную. При повторной проверке все 16 таблиц построчно сверены с текстом
+[18, теорема~3]; расхождений нет. Определение класса $\D$ взято из [18, следствие~2]: единственный ненулевой идемпотент и
+ненулевой 2-нильпотентный элемент.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{midblue}{3. «Доказательство [7, лемма 3] не зависит от [18]»}
+Это утверждение о тексте другой работы. Его формальный аналог — доказательство Леммы~3 в Lean
+(\lean{ekLemma3}), которое не использует список [18]. От \texttt{Volkov.lean} не зависит вообще ни одно объявление проекта
+вне этого файла. Это проверяется автоматически в \texttt{Audit/Statements.lean}.
+\end{remarkcard}
+
+\item
+\begin{remarkcard}{warnfg}{4. Что остаётся: подтверждение формулировок авторами}
+Lean не может проверить, что формальная запись означает то же, что текст статьи. Формулировки (в первую очередь
+\lean{MainAlg}, \lean{Thm5Alg}, \lean{VAlg} и прочтения пп.~1--3) должны просмотреть авторы.
+\end{remarkcard}
+\end{enumerate}
+
+\needspace{5.5cm}
+\section{Как повторить проверку}
+
+В папке проекта выполнить:
+\begin{tcolorbox}[colback=paper,colframe=paper,arc=2pt,left=6pt,top=3pt,bottom=3pt]\small\ttfamily
+lake exe cache get\\
+lake build\\
+lake env lean Audit/AllAxioms.lean\\
+lake env lean Audit/Statements.lean\\
+lake env lean Audit/PaperRemarks.lean
+\end{tcolorbox}
+Что делает каждый файл:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \texttt{AllAxioms} проверяет аксиомы всех объявлений проекта.
+\item \texttt{Statements} выводит файл и аксиомы для каждого утверждения статьи. Кроме того, он проверяет, что:
+  \begin{itemize}[nosep,leftmargin=1.2em]
+  \item у каждой теоремы с гипотезой есть вариант \lean{Final.*} без неё;
+  \item список [18] используется только в \texttt{Volkov.lean}.
+  \end{itemize}
+\item \texttt{PaperRemarks} содержит доказательства пунктов 1--3 из списка неточностей.
+\end{itemize}
+
+\end{document}

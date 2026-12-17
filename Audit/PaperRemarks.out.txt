@@ -1,0 +1,5 @@
+'UnitalAlgebras3.remark_A14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.remark_A14_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.remark_A15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.remark_A22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitalAlgebras3.remark_A23' depends on axioms: [propext, Classical.choice, Quot.sound]

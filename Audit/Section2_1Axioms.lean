@@ -1,0 +1,32 @@
+import UnitalAlgebras3.Section2_1
+
+#print axioms UnitalAlgebras3.isomorphic_withXi_of_isIso
+#print axioms UnitalAlgebras3.exists_coords_of_isomorphic_withXi
+#print axioms UnitalAlgebras3.Isomorphic.symm_mult
+#print axioms UnitalAlgebras3.gT_E0
+#print axioms UnitalAlgebras3.gT_E1
+#print axioms UnitalAlgebras3.gT_E2
+#print axioms UnitalAlgebras3.kernelModel_N_apply
+#print axioms UnitalAlgebras3.eq_N_of_isomorphic
+#print axioms UnitalAlgebras3.PropN
+#print axioms UnitalAlgebras3.PropN.alg
+#print axioms UnitalAlgebras3.PropN.xi
+#print axioms UnitalAlgebras3.PropN.mult
+#print axioms UnitalAlgebras3.PropN.Rel
+#print axioms UnitalAlgebras3.iso_A01
+#print axioms UnitalAlgebras3.normal_A01
+#print axioms UnitalAlgebras3.iso_A02
+#print axioms UnitalAlgebras3.normal_A02
+#print axioms UnitalAlgebras3.normal_A03
+#print axioms UnitalAlgebras3.proposition7_existence
+#print axioms UnitalAlgebras3.proposition7_type
+#print axioms UnitalAlgebras3.coords_A01
+#print axioms UnitalAlgebras3.coords_A02
+#print axioms UnitalAlgebras3.coords_A03
+#print axioms UnitalAlgebras3.PropN.alg_cases
+#print axioms UnitalAlgebras3.PropN.rel_A01
+#print axioms UnitalAlgebras3.PropN.rel_A02
+#print axioms UnitalAlgebras3.PropN.rel_A03
+#print axioms UnitalAlgebras3.PropN.rel_of_isomorphic
+#print axioms UnitalAlgebras3.PropN.isomorphic_of_rel
+#print axioms UnitalAlgebras3.proposition7_isomorphic_iff
