@@ -5,7 +5,7 @@ title: "UnitalAlgebras3: Formal Verification and Axiom Audit in Lean 4 for 3-Dim
 authors:
   - family-names: "Eraliyeva"
     given-names: "Maqpal"
-repository-code: "https://github.com/eraliyeva.maqpal-kaygorodov.ivan/UnitalAlgebras3"
+repository-code: "https://github.com/eraliyeva-kaygorodov/UnitalAlgebras3"
 abstract: "Lean 4 formalization and axiom audit for 3-dimensional unital commutative algebras."
 keywords:
   - lean4
